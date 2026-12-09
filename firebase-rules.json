@@ -1,0 +1,34 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "perangkat": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "status": {
+          ".write": "auth != null && auth.uid === $uid",
+          ".validate": "newData.hasChildren(['heartbeat'])",
+          "heartbeat": { ".validate": "newData.isNumber() && newData.val() === now" },
+          "$lain": { ".validate": false }
+        },
+        "riwayat": {
+          ".indexOn": ["waktu"],
+          "$id": {
+            ".write": "auth != null && auth.uid === $uid",
+            ".validate": "newData.hasChildren(['protein', 'serat', 'karbohidrat', 'waktu'])",
+            "protein": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000" },
+            "serat": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000" },
+            "karbohidrat": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000" },
+            "kkal": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 10000" },
+            "protein_kkal": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 10000" },
+            "serat_kkal": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 10000" },
+            "karbohidrat_kkal": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 10000" },
+            "gram_total": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 10000" },
+            "waktu": { ".validate": "newData.isNumber() && newData.val() === now" },
+            "$lain": { ".validate": false }
+          }
+        }
+      }
+    }
+  }
+}

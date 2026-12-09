@@ -1,0 +1,65 @@
+PLATE 3P — PAKET DEPLOY VERCEL
+
+Isi folder
+vercel.json              Pengaturan deploy tanpa build.
+public/index.html        Tampilan Plate 3P terbaru.
+.vercelignore            Pengecualian file dari unggahan CLI.
+.gitignore               Mencegah .env masuk Git.
+
+Deploy melalui GitHub dan Vercel
+1. Ekstrak plate-3p-vercel.zip.
+2. Masukkan isi hasil ekstrak ke repository GitHub.
+   Letakkan vercel.json dan folder public pada root repository.
+3. Di Vercel, pilih Add New > Project lalu import repository tersebut.
+4. Gunakan Framework Preset: Other.
+5. Root Directory: folder yang memuat vercel.json.
+6. Build Command: kosong; Install Command: kosong.
+7. Output Directory: public.
+8. Klik Deploy.
+
+Jika isi paket ditempatkan dalam subfolder repository, pilih subfolder itu
+sebagai Root Directory pada Vercel. File konfigurasi sudah menetapkan
+framework, build, install, serta output directory.
+
+Alternatif CLI
+Jika Vercel CLI sudah terpasang, buka terminal pada folder vercel.json:
+  vercel
+Untuk deployment produksi:
+  vercel --prod
+
+Menghubungkan Firebase setelah deploy
+1. Buka alamat situs dari Vercel.
+2. Klik gear dan isi Web API Key, email, serta password akun perangkat.
+   URL Realtime Database Plate 3P sudah tersedia di form.
+3. Klik Hubungkan. Gunakan akun yang sama dengan simulator.
+   URL, Web API Key, dan email tersimpan otomatis dalam browser.
+   Centang Tetap masuk di browser ini agar sesi login dipulihkan setelah reload.
+   Password tidak disimpan. Sesi memakai refresh token Firebase yang tersimpan
+   hanya jika opsi tersebut diaktifkan. Pengaturan berlaku pada browser dan
+   alamat situs yang sama, termasuk domain Vercel produksi yang kamu gunakan.
+4. Jalankan IoT Simulator di komputer seperti biasa.
+   Simulator mengirim ke Firebase; situs Vercel membaca dari Firebase.
+5. Rules Firebase tetap memakai firebase-rules.json dari paket IoT terbaru.
+6. Putuskan koneksi menghapus sesi masuk yang tersimpan. Tombol Hapus pengaturan
+   browser menghapus pengaturan dan sesi browser tanpa menghapus data Firebase.
+
+Tentang .env
+- Versi ini men-deploy client HTML statis.
+- Login otomatis dari .env tetap tersedia untuk penggunaan lokal melalui
+  buka_client.py. Endpoint lokal tersebut tidak ada pada deployment statis.
+- Pada Vercel gunakan login lewat gear. Variabel environment Vercel tidak
+  otomatis terbaca oleh file HTML statis tanpa proses build/backend tambahan.
+- Password akun perangkat tidak disertakan dalam paket ini.
+- Hanya isi public yang disajikan sebagai situs. Jangan menyalin .env,
+  simulator, atau file kredensial ke dalam folder public.
+
+Memperbarui tampilan
+Salin isi plate-3p.html terbaru menjadi public/index.html lalu deploy ulang.
+
+Status
+Paket disiapkan untuk deploy; belum dipublikasikan ke akun Vercel.
+
+Referensi resmi
+https://vercel.com/docs/project-configuration/vercel-json
+https://vercel.com/docs/builds/configure-a-build
+https://vercel.com/docs/deployments/vercel-ignore

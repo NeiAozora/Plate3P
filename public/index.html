@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#183f30">
+  <meta name="description" content="Plate 3P — Smart Nutrition Monitoring untuk mobile, tablet, dan desktop.">
+  <title>Plate 3P · Smart Nutrition Monitoring</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #183f30;
+      background: #f3f5ef;
+      font-synthesis: none;
+      --hijau: #183f30;
+      --sekunder: #768479;
+      --garis: #e7ebe3;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body { margin: 0; }
+    button { font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    button:focus-visible { outline: 3px solid #c18b36; outline-offset: 5px; }
+    button:active { transform: translateY(1px); }
+    [hidden] { display: none !important; }
+    svg { display: block; }
+
+    .splash {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100svh;
+      padding: 32px;
+      color: #f8faf5;
+      background: var(--hijau);
+      overflow: hidden;
+      transition: opacity .45s ease, visibility .45s ease;
+    }
+    .splash::before, .splash::after {
+      content: "";
+      position: absolute;
+      width: 480px;
+      height: 480px;
+      border: 1px solid #ffffff09;
+      border-radius: 50%;
+      pointer-events: none;
+    }
+    .splash::before { top: -300px; right: -260px; }
+    .splash::after { bottom: -280px; left: -300px; width: 600px; height: 600px; }
+    .splash.selesai { opacity: 0; visibility: hidden; pointer-events: none; }
+    .logo-splash { width: 146px; margin-bottom: 24px; }
+    .merek-splash { margin: 0; font-size: 42px; font-weight: 700; letter-spacing: -2px; }
+    .titik { color: #a6c48f; }
+    .tagline-splash { margin: 12px 0 0; font-size: 12px; letter-spacing: 1.4px; color: #c1d0c5; }
+    .pemuatan { position: absolute; bottom: max(108px, 13svh); width: 116px; }
+    .jalur-loading { height: 3px; border-radius: 3px; background: #ffffff1a; overflow: hidden; }
+    .jalur-loading span { display: block; height: 100%; background: #b1c99b; transform-origin: left; animation: memuat 1.8s ease-in-out both; }
+    .teks-loading { display: block; margin-top: 12px; font-size: 10px; text-align: center; letter-spacing: 1.2px; color: #adc0b4; }
+    .identitas-splash { position: absolute; bottom: max(30px, env(safe-area-inset-bottom)); font-size: 10px; letter-spacing: .8px; color: #9eb5a6; }
+
+    .wadah-aplikasi {
+      display: flex;
+      flex-direction: column;
+      width: min(100%, 480px);
+      height: 100%;
+      height: 100dvh;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .kepala-aplikasi { flex-shrink: 0; padding: max(32px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) 0 max(24px, env(safe-area-inset-left)); }
+    .konten-aplikasi { flex: 1; min-height: 0; min-width: 0; }
+    .wadah-aplikasi[data-halaman="riwayat"] .kepala-aplikasi,
+    .wadah-aplikasi[data-halaman="riwayat"] > .kaki { display: none; }
+    #beranda { padding-top: 0; }
+    .wadah-aplikasi > .kaki { flex-shrink: 0; margin: 0; padding: 12px 24px max(20px, env(safe-area-inset-bottom)); }
+    .aplikasi {
+      width: 100%;
+      height: 100%;
+      min-width: 0;
+      min-height: 0;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: #9eaf93 #e4eadd;
+      padding: max(32px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
+    }
+    .kepala { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 30px; }
+    h1 { margin: 0; font-size: 29px; font-weight: 750; letter-spacing: -1.4px; }
+    .tagline { margin: 6px 0 0; font-size: 10px; color: var(--sekunder); letter-spacing: .4px; }
+    .tombol-gear { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid #e2e7dd; border-radius: 50%; background: #ffffff80; color: var(--hijau); flex-shrink: 0; }
+    .tombol-gear svg { width: 20px; height: 20px; }
+    .perangkat { display: flex; align-items: center; gap: 12px; padding: 16px; margin-bottom: 28px; border: 1px solid #dfe7d9; border-radius: 18px; background: #eaf0e4; }
+    .ikon-perangkat { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 12px; color: #517453; background: #dce7d3; flex-shrink: 0; }
+    .ikon-perangkat svg { width: 22px; height: 22px; }
+    .nama-perangkat { margin: 0 0 5px; font-size: 12px; font-weight: 650; }
+    .status-perangkat { margin: 0; font-size: 10px; color: #6d7e69; }
+    .status-online { margin-left: auto; display: flex; align-items: center; gap: 5px; font-size: 9px; color: #50734f; }
+    .status-online::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: #6b9464; box-shadow: 0 0 0 3px #6b946410; }
+    .status-online.offline { color: #9a7066; }
+    .status-online.offline::before { background: #ba8d7e; box-shadow: none; }
+    .pengaturan { width: min(calc(100% - 32px), 400px); max-height: 90dvh; overflow-y: auto; padding: 24px; border: 1px solid var(--garis); border-radius: 22px; background: #f7f8f3; color: var(--hijau); }
+    .pengaturan::backdrop { background: #10251bc0; }
+    .pengaturan header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+    .pengaturan label { display: block; font-size: 12px; margin: 12px 0 5px; }
+    .pengaturan input { width: 100%; padding: 12px; border: 1px solid #dbe2d4; border-radius: 10px; background: white; font: inherit; font-size: 14px; }
+    .pengaturan p { font-size: 11px; line-height: 1.7; color: #737f6b; }
+    .pengaturan .putus { width: 100%; padding: 12px; margin-top: 8px; border: 0; border-radius: 12px; background: #e9ede2; color: var(--hijau); }
+    #pesan-koneksi { color: #a25140; }
+    .pengaturan .pilihan-sesi { display: flex; align-items: center; gap: 10px; margin: 16px 0 8px; font-size: 13px; }
+    .pengaturan .pilihan-sesi input { width: 18px; height: 18px; margin: 0; padding: 0; accent-color: var(--hijau); flex-shrink: 0; }
+    #status-penyimpanan { color: #6b7c60; }
+    .judul-bagian { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 13px; }
+    h2 { font-size: 18px; letter-spacing: -.5px; margin: 0; font-weight: 650; }
+    .label-terbaru { padding: 5px 8px; border-radius: 6px; color: #718367; background: #e7eddf; font-size: 9px; }
+    .kartu { padding: 23px 20px 19px; border: 1px solid #e6eae2; border-radius: 26px; background: #fff; box-shadow: 0 8px 32px #24402c04; }
+    .tanggal { display: flex; align-items: center; gap: 7px; margin: 0; font-size: 10px; color: var(--sekunder); }
+    .tanggal svg { width: 13px; height: 13px; color: #96a08f; }
+    .keterangan-nutrisi { margin: 23px 0 0; text-align: center; text-transform: uppercase; font-size: 9px; letter-spacing: 1.6px; color: #94a08e; }
+    .piring { width: 100%; height: auto; margin: 0 auto; }
+    .pembaruan { display: flex; align-items: center; justify-content: center; gap: 5px; margin: 23px 0 0; font-size: 9px; color: #939c8f; }
+    .pembaruan svg { width: 11px; height: 11px; }
+    .tombol-semua { width: 100%; min-height: 54px; display: flex; justify-content: center; align-items: center; gap: 13px; margin-top: 18px; padding: 15px; border: 0; border-radius: 16px; background: var(--hijau); color: #fff; font-size: 12px; font-weight: 550; box-shadow: 0 5px 12px #183f3010; }
+    .tombol-semua:hover { background: #23543f; }
+    .tombol-semua svg { width: 16px; height: 16px; }
+    .catatan { margin: 19px auto 0; text-align: center; max-width: 300px; font-size: 9px; color: #969f90; line-height: 1.7; }
+    .kaki { display: flex; align-items: center; justify-content: center; gap: 7px; margin-top: 27px; color: #929e89; font-size: 9px; letter-spacing: .5px; }
+    .kaki::before { content: ""; width: 15px; height: 1px; background: #cbd4c4; }
+    .notifikasi { position: fixed; z-index: 20; bottom: max(24px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100% - 40px); padding: 14px 20px; border-radius: 14px; background: #183f30; color: white; box-shadow: 0 8px 30px #183f3030; text-align: center; font-size: 12px; line-height: 1.5; }
+
+    .halaman-riwayat { display: flex; flex-direction: column; overflow: hidden; }
+    .halaman-riwayat > :not(.daftar-riwayat) { flex-shrink: 0; }
+    .kepala-riwayat { justify-content: flex-start; gap: 10px; margin-bottom: 20px; }
+    .kepala-riwayat h1 { font-size: clamp(17px, 5vw, 19px); line-height: 1.3; font-weight: 650; letter-spacing: -.6px; }
+    .kepala-riwayat > div { min-width: 0; }
+    .kepala-riwayat .tagline { margin-top: 3px; font-size: 11px; color: #737f6b; letter-spacing: 0; }
+    .kepala-riwayat .tombol-gear { width: 36px; height: 36px; border: 1px solid #e6eadf; border-radius: 10px; background: #fff; }
+    .kepala-riwayat .tombol-gear svg { width: 17px; height: 17px; }
+    .jumlah-riwayat { margin-left: auto; font-size: 11px; color: #737f6b; white-space: nowrap; }
+    .petunjuk-riwayat { display: flex; align-items: center; justify-content: space-between; margin: 0 2px 10px; }
+    .petunjuk-riwayat h2 { font-size: 11px; font-weight: 500; letter-spacing: 0; }
+    .petunjuk-riwayat span { color: #737f6b; font-size: 11px; }
+    .daftar-riwayat {
+      flex: 1;
+      min-height: 0;
+      min-width: 0;
+      overflow-y: auto;
+      overscroll-behavior-y: contain;
+      scrollbar-width: thin;
+      scrollbar-color: #9eaf93 #e4eadd;
+      scrollbar-gutter: stable;
+      padding-right: 9px;
+    }
+    .daftar-riwayat::-webkit-scrollbar { width: 4px; }
+    .daftar-riwayat::-webkit-scrollbar-track { background: #e4eadd; border-radius: 4px; }
+    .daftar-riwayat::-webkit-scrollbar-thumb { background: #9eaf93; border-radius: 4px; }
+    .daftar-riwayat:focus-visible { outline: 2px solid #a3b49a; outline-offset: 3px; }
+    .tanggal-riwayat { margin: 15px 0 4px; color: #737f6b; font-size: 11px; font-weight: 500; }
+    .tanggal-riwayat:first-child { margin-top: 0; }
+    .kelompok-riwayat { list-style: none; padding: 0 10px; margin: 0; background: #fff; border-radius: 12px; }
+    .baris-riwayat { display: flex; align-items: center; gap: 9px; min-height: 62px; }
+    .baris-riwayat + .baris-riwayat { border-top: 1px solid #e6eadf; }
+    .isi-riwayat { flex: 1; min-width: 0; }
+    .waktu-riwayat { font-size: 11px; color: #737f6b; }
+    .waktu-dengan-ikon { display: flex; align-items: center; gap: 8px; }
+    .piring-mini { width: 24px; height: 24px; flex-shrink: 0; }
+    .makro-riwayat { display: grid; grid-template-columns: minmax(0, 1.4fr) auto minmax(0, 1fr); align-items: center; gap: 8px; margin: 8px 0 0; font-size: 11px; color: #737f6b; line-height: 1.5; }
+    .grup-nutrisi { display: flex; flex-wrap: wrap; gap: 3px 6px; }
+    .grup-nutrisi > span { white-space: nowrap; }
+    .makro-riwayat b { font-weight: 500; color: var(--hijau); }
+    .total-riwayat { display: grid; grid-template-columns: minmax(0, 1.4fr) auto minmax(0, 1fr); align-items: center; gap: 8px; margin: 9px 0 0; }
+    .total-riwayat strong { font-size: 16px; font-weight: 650; white-space: nowrap; }
+    .total-riwayat small { font-size: 11px; font-weight: 400; color: #737f6b; }
+    .gram-riwayat { font-size: 16px; font-weight: 650; color: var(--hijau); white-space: nowrap; }
+    .pemisah-rincian, .pemisah-total { align-self: center; color: #bbc6b0; font-size: 14px; font-weight: 400; line-height: 1; }
+    .baris-riwayat { padding: 14px 0; }
+    .tombol-hapus { display: grid; place-items: center; width: 32px; height: 36px; padding: 0; flex-shrink: 0; border: 0; border-radius: 8px; background: transparent; color: #ad7160; }
+    .tombol-hapus:hover { background: #faf0ea; }
+    .tombol-hapus svg { width: 17px; height: 17px; }
+    .riwayat-kosong { padding: 40px 12px; text-align: center; font-size: 13px; color: #768479; line-height: 1.7; }
+    .catatan-riwayat { margin: 12px 0 0; text-align: center; color: #737f6b; font-size: 11px; line-height: 1.4; }
+
+    @keyframes memuat { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+    @media (max-width: 767px) {
+      .wadah-aplikasi[data-halaman="beranda"] { overflow-y: auto; scrollbar-width: thin; scrollbar-color: #9eaf93 #e4eadd; }
+      .wadah-aplikasi[data-halaman="beranda"] .konten-aplikasi { flex: none; }
+      #beranda { height: auto; overflow: visible; }
+    }
+    @media (min-width: 768px) {
+      .wadah-aplikasi { width: min(calc(100% - 48px), 1280px); margin: 24px auto; height: calc(100% - 48px); height: calc(100dvh - 48px); border: 1px solid #e3e8dc; border-radius: 20px; background: #f5f7f0; box-shadow: 0 20px 80px #183f3008; }
+      .kepala-aplikasi { display: flex; align-items: center; gap: 20px; padding: 22px 28px; background: #fff; border-bottom: 1px solid var(--garis); }
+      .kepala-aplikasi .kepala { display: contents; }
+      .kepala-aplikasi .kepala > div { order: 1; }
+      .kepala-aplikasi h1 { font-size: 27px; }
+      .kepala-aplikasi .tagline { font-size: 11px; margin-top: 3px; }
+      .kepala-aplikasi .tombol-gear { order: 3; border-radius: 12px; background: #fff; }
+      .perangkat { order: 2; margin: 0 0 0 auto; padding: 0; gap: 11px; border: 0; background: transparent; }
+      .perangkat > div { min-width: 0; }
+      .ikon-perangkat { width: 35px; height: 35px; background: #eef3e7; }
+      .status-perangkat { font-size: 11px; }
+      .status-online { font-size: 10px; }
+      .konten-aplikasi { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); container-type: size; }
+      .aplikasi { padding: 28px; }
+      #beranda { padding: clamp(12px, 3cqh, 28px) 28px; overflow: hidden; }
+      .panel-analisis { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+      .panel-analisis > :not(.kartu) { flex-shrink: 0; }
+      .judul-bagian { margin-bottom: 8px; }
+      .judul-bagian h2, .kepala-riwayat h1 { font-size: 19px; }
+      .kartu { display: flex; flex-direction: column; flex: 1; min-height: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none; background: transparent; }
+      .kartu > :not(.piring) { flex-shrink: 0; }
+      .tanggal { font-size: 11px; }
+      .keterangan-nutrisi, #tampilkan-semua, #kembali-beranda, .kepala-riwayat .tagline { display: none; }
+      .piring { flex: 1; min-height: 0; height: 0; margin: clamp(4px, 1.5cqh, 14px) 0 6px; }
+      .pembaruan { margin-top: clamp(6px, 2cqh, 18px); font-size: 11px; }
+      .catatan { margin-top: clamp(6px, 1.5cqh, 12px); font-size: 10px; max-width: none; }
+      .halaman-riwayat { border-left: 1px solid var(--garis); background: #fbfcf8; }
+      .kepala-riwayat { margin-bottom: 8px; }
+      .petunjuk-riwayat { margin: 0 0 19px; }
+      .petunjuk-riwayat h2 { display: none; }
+      .petunjuk-riwayat span::before { content: "Semua pengukuran · "; }
+      .kelompok-riwayat { padding: 0 12px; border: 1px solid var(--garis); border-radius: 13px; }
+      .baris-riwayat { min-height: 67px; gap: 11px; }
+      .catatan-riwayat { text-align: left; font-size: 10px; margin-top: 16px; }
+      .wadah-aplikasi > .kaki { padding: 13px 28px; border-top: 1px solid var(--garis); background: #fff; justify-content: flex-start; }
+    }
+    @media (min-width: 768px) and (max-width: 900px) {
+      .wadah-aplikasi { width: calc(100% - 32px); margin: 16px auto; height: calc(100% - 32px); height: calc(100dvh - 32px); }
+      .kepala-aplikasi { padding: 18px; gap: 14px; }
+      .aplikasi { padding: 20px 18px; }
+      #beranda { padding: clamp(12px, 3cqh, 20px) 18px; }
+      .baris-riwayat { gap: 8px; }
+      .kelompok-riwayat { padding: 0 9px; }
+    }
+    @media (max-width: 359px) {
+      .aplikasi { padding-right: max(16px, env(safe-area-inset-right)); padding-left: max(16px, env(safe-area-inset-left)); }
+      .kepala-aplikasi { padding-right: max(16px, env(safe-area-inset-right)); padding-left: max(16px, env(safe-area-inset-left)); }
+      .kartu { padding-right: 14px; padding-left: 14px; }
+      .baris-riwayat { gap: 6px; }
+      .kelompok-riwayat { padding: 0 8px; }
+      .kepala-riwayat { gap: 8px; }
+    }
+    @media (pointer: coarse) {
+      .kepala-riwayat .tombol-gear, .tombol-hapus { width: 44px; height: 44px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <section class="splash" id="splash" aria-label="Plate 3P sedang dimuat">
+    <svg class="logo-splash" viewBox="0 0 180 180" aria-hidden="true">
+      <circle cx="90" cy="90" r="76" fill="none" stroke="#fff" stroke-width="1.5" opacity=".25"/>
+      <circle cx="90" cy="90" r="67" fill="#f8faf5"/>
+      <g stroke="#f8faf5" stroke-width="5" stroke-linejoin="round">
+        <path d="M90 90V34A56 56 0 0 1 138.5 118Z" fill="#82a9bd"/>
+        <path d="M90 90L138.5 118A56 56 0 0 1 41.5 118Z" fill="#79a985"/>
+        <path d="M90 90L41.5 118A56 56 0 0 1 90 34Z" fill="#e5b76b"/>
+      </g>
+    </svg>
+    <p class="merek-splash">Plate 3P<span class="titik">.</span></p>
+    <p class="tagline-splash">Smart Nutrition Monitoring</p>
+    <div class="pemuatan" role="status">
+      <div class="jalur-loading" aria-hidden="true"><span></span></div>
+      <span class="teks-loading">Menyiapkan piringmu</span>
+    </div>
+    <p class="identitas-splash">Powered by 3P Agronursing</p>
+  </section>
+
+  <div class="wadah-aplikasi" id="wadah-aplikasi" data-halaman="beranda">
+  <div class="kepala-aplikasi" id="kepala-aplikasi">
+    <header class="kepala">
+      <div>
+        <h1>Plate 3P<span class="titik">.</span></h1>
+        <p class="tagline">Smart Nutrition Monitoring</p>
+      </div>
+      <button class="tombol-gear" id="konfigurasi" aria-label="Konfigurasi perangkat" title="Konfigurasi perangkat">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="m9.5 3-.6 2.3-1.7 1-2.3-.6-2.5 4.4 1.7 1.7v2l-1.7 1.7 2.5 4.3 2.3-.6 1.7 1 .6 2.2h5l.6-2.2 1.7-1 2.3.6 2.5-4.3-1.7-1.7v-2l1.7-1.7-2.5-4.4-2.3.6-1.7-1L14.5 3Z" transform="translate(0 -1) scale(1 .96)"/>
+          <circle cx="12" cy="12" r="3"/>
+        </svg>
+      </button>
+    </header>
+
+    <section class="perangkat" aria-label="Status perangkat simulasi">
+      <span class="ikon-perangkat">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="5" y="4" width="14" height="16" rx="3"/>
+          <path d="M8 12h2l1.5-4 2 8 1.5-4h1M10 2h4M10 22h4"/>
+        </svg>
+      </span>
+      <div>
+        <p class="nama-perangkat">Agro-Nutri Analyzer</p>
+        <p class="status-perangkat">Perangkat terhubung</p>
+      </div>
+      <span class="status-online">Online</span>
+    </section>
+  </div>
+  <div class="konten-aplikasi">
+  <main class="aplikasi" id="beranda">
+    <section class="panel-analisis" aria-labelledby="judul-analisis">
+      <div class="judul-bagian">
+        <h2 id="judul-analisis">Analisis terbaru</h2>
+        <span class="label-terbaru">Hari ini</span>
+      </div>
+      <article class="kartu" id="kartu-terbaru">
+        <p class="tanggal">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" aria-hidden="true"><rect x="2.5" y="3.5" width="11" height="10" rx="2"/><path d="M5 2v3m6-3v3M3 7h10"/></svg>
+          <time id="waktu-terbaru" datetime="2026-12-04T14:32:00+07:00">4 Desember 2026 · 14.32 WIB</time>
+        </p>
+        <p class="keterangan-nutrisi">Hasil analisis nutrisi</p>
+        <svg class="piring" viewBox="0 0 480 440" role="img" aria-labelledby="judul-piring deskripsi-piring">
+          <title id="judul-piring">Analisis nutrisi, gram dan kkal</title>
+          <desc id="deskripsi-piring">Piring geometris tiga warna: biru untuk protein, hijau untuk serat, dan kuning untuk karbohidrat. Pembagian warna simbolis, bukan persentase kandungan.</desc>
+          <circle cx="240" cy="198" r="154" fill="#eaf0e3"/>
+          <circle cx="240" cy="198" r="141" fill="#fff" stroke="#dde5d5" stroke-width="1.5"/>
+          <g stroke="#fff" stroke-width="7" stroke-linejoin="round">
+            <path d="M240 198V73A125 125 0 0 1 348.253 260.5Z" fill="#82a9bd"/>
+            <path d="M240 198L348.253 260.5A125 125 0 0 1 131.747 260.5Z" fill="#79a985"/>
+            <path d="M240 198L131.747 260.5A125 125 0 0 1 240 73Z" fill="#e5b76b"/>
+          </g>
+          <circle cx="240" cy="198" r="65" fill="#fff"/>
+          <text id="kkal-terbaru" x="240" y="192" text-anchor="middle" fill="#183f30" font-size="28" font-weight="650">— kkal</text>
+          <text id="gram-total-terbaru" x="240" y="220" text-anchor="middle" fill="#7a876f" font-size="14" font-weight="600">— gram</text>
+          <g fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M330 147L362 80H466" stroke="#82a9bd"/>
+            <path d="M150 147L118 80H12" stroke="#d7aa64"/>
+            <path d="M240 315V368H350" stroke="#79a985"/>
+          </g>
+          <g font-size="19" fill="#4e6545">
+            <circle cx="364" cy="56" r="4" fill="#82a9bd"/><text x="376" y="63">Protein</text>
+            <text id="protein-kkal-terbaru" x="376" y="107" font-size="18" font-weight="650">— kkal</text>
+            <text id="protein-terbaru" x="376" y="131" fill="#839079" font-size="16" font-weight="600">— g</text>
+            <circle cx="16" cy="56" r="4" fill="#e5b76b"/><text x="28" y="63">Karbohidrat</text>
+            <text id="karbohidrat-kkal-terbaru" x="16" y="107" font-size="18" font-weight="650">— kkal</text>
+            <text id="karbohidrat-terbaru" x="16" y="131" fill="#839079" font-size="16" font-weight="600">— g</text>
+            <circle cx="364" cy="365" r="4" fill="#79a985"/><text x="376" y="372">Serat</text>
+            <text id="serat-kkal-terbaru" x="364" y="402" font-size="18" font-weight="650">— kkal</text>
+            <text id="serat-terbaru" x="364" y="426" fill="#839079" font-size="16" font-weight="600">— g</text>
+          </g>
+        </svg>
+        <p class="pembaruan" id="pembaruan-terbaru">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="M8 4.5V8l2 1.5"/></svg>
+          Diperbarui 12 detik yang lalu
+        </p>
+      </article>
+      <p class="riwayat-kosong" id="beranda-kosong" hidden>Belum ada data analisis tersimpan.</p>
+      <button class="tombol-semua" id="tampilkan-semua">
+        Tampilkan semuanya
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5"/></svg>
+      </button>
+      <p class="catatan">Data simulasi · Pembagian warna piring bersifat simbolis.</p>
+    </section>
+  </main>
+
+  <main class="aplikasi halaman-riwayat" id="halaman-riwayat" hidden>
+    <header class="kepala kepala-riwayat">
+      <button class="tombol-gear" id="kembali-beranda" aria-label="Kembali ke beranda">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg>
+      </button>
+      <div>
+        <h1 id="judul-riwayat" tabindex="-1">Riwayat analisis</h1>
+        <p class="tagline">Plate 3P.</p>
+      </div>
+      <span class="jumlah-riwayat" id="jumlah-riwayat">9 catatan</span>
+    </header>
+    <div class="petunjuk-riwayat">
+      <h2 id="judul-daftar">Semua analisis</h2>
+      <span>Terbaru dahulu</span>
+    </div>
+    <div class="daftar-riwayat" id="daftar-riwayat" role="region" aria-labelledby="judul-daftar" tabindex="0"></div>
+    <p class="catatan-riwayat">P · Protein &nbsp; S · Serat &nbsp; K · Karbohidrat</p>
+  </main>
+  </div>
+  <footer class="kaki">Powered by 3P Agronursing</footer>
+  </div>
+  <div class="notifikasi" id="notifikasi" role="status" aria-live="polite" hidden></div>
+  <dialog class="pengaturan" id="pengaturan">
+    <header><h2>Koneksi Firebase</h2><button class="tombol-gear" id="tutup-pengaturan" aria-label="Tutup pengaturan">×</button></header>
+    <form id="form-koneksi">
+      <label for="url-database">URL Realtime Database</label>
+      <input id="url-database" type="url" required value="https://plate-3p-default-rtdb.asia-southeast1.firebasedatabase.app">
+      <label for="kunci-api">Web API Key</label>
+      <input id="kunci-api" required autocomplete="off">
+      <label for="email-perangkat">Email akun perangkat</label>
+      <input id="email-perangkat" type="email" required autocomplete="username">
+      <label for="sandi-perangkat">Password akun perangkat</label>
+      <input id="sandi-perangkat" type="password" required autocomplete="current-password">
+      <label class="pilihan-sesi" for="ingat-sesi"><input id="ingat-sesi" type="checkbox">Tetap masuk di browser ini</label>
+      <p id="status-penyimpanan" role="status" aria-live="polite">URL, API key, dan email disimpan otomatis. Password tidak disimpan.</p>
+      <p>Gunakan akun yang sama dengan IoT Simulator. Melalui buka_client.py, koneksi otomatis memakai .env. Heartbeat lebih dari 5 detik dianggap offline.</p>
+      <p id="pesan-koneksi" role="status" aria-live="polite"></p>
+      <button class="tombol-semua" id="hubungkan" type="submit">Hubungkan</button>
+    </form>
+    <button class="putus" id="putus-koneksi" type="button">Putuskan koneksi</button>
+    <button class="putus" id="hapus-pengaturan" type="button">Hapus pengaturan browser</button>
+  </dialog>
+  <noscript><style>.splash { display: none; }</style><p style="text-align:center;padding:16px">Aktifkan JavaScript untuk interaksi mockup.</p></noscript>
+  <script>
+    const splash = document.getElementById('splash');
+    const beranda = document.getElementById('beranda');
+    const notifikasi = document.getElementById('notifikasi');
+    const halamanRiwayat = document.getElementById('halaman-riwayat');
+    const daftarRiwayat = document.getElementById('daftar-riwayat');
+    const tombolSemua = document.getElementById('tampilkan-semua');
+    const wadahAplikasi = document.getElementById('wadah-aplikasi');
+    const layarLebar = window.matchMedia('(min-width: 768px)');
+    let halamanAktif = 'beranda';
+    let posisiBeranda = 0;
+    const dataRiwayat = [];
+    let sesi = null;
+    let revisiKoneksi = 0;
+    let revisiRiwayat = 0;
+    const BATAS_HEARTBEAT = 5000;
+    const KUNCI_PENGATURAN = 'plate-konfigurasi';
+    const KUNCI_SESI = 'plate-sesi-browser';
+    const ALAMAT_DEFAULT = 'https://plate-3p-default-rtdb.asia-southeast1.firebasedatabase.app';
+    let waktuNotifikasi;
+    beranda.inert = true;
+    halamanRiwayat.inert = true;
+    wadahAplikasi.inert = true;
+
+    function aturTampilan() {
+      beranda.hidden = !layarLebar.matches && halamanAktif === 'riwayat';
+      halamanRiwayat.hidden = !layarLebar.matches && halamanAktif !== 'riwayat';
+      wadahAplikasi.dataset.halaman = layarLebar.matches ? 'beranda' : halamanAktif;
+      if (!beranda.hidden && typeof requestAnimationFrame === 'function') requestAnimationFrame(paskanTeksSvg);
+    }
+
+    layarLebar.addEventListener('change', aturTampilan);
+    aturTampilan();
+
+    function formatTanggal(tanggal) {
+      return new Date(`${tanggal}T12:00:00+07:00`).toLocaleDateString('id-ID', {
+        day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Jakarta'
+      });
+    }
+
+    function tampilkanRiwayat() {
+      let tanggalSebelumnya = '';
+      let isiDaftar = '';
+
+      for (const data of dataRiwayat) {
+        if (tanggalSebelumnya !== data.tanggal) {
+          if (tanggalSebelumnya) isiDaftar += '</ul>';
+          isiDaftar += `<h3 class="tanggal-riwayat">${formatTanggal(data.tanggal)}</h3><ul class="kelompok-riwayat">`;
+          tanggalSebelumnya = data.tanggal;
+        }
+
+        isiDaftar += `
+          <li class="baris-riwayat">
+            <div class="isi-riwayat">
+              <div class="waktu-dengan-ikon">
+                <svg class="piring-mini" viewBox="0 0 100 100" aria-hidden="true">
+                  <circle cx="50" cy="50" r="48" fill="#edf1e7"/>
+                  <circle cx="50" cy="50" r="41" fill="#fff"/>
+                  <g stroke="#fff" stroke-width="3" stroke-linejoin="round">
+                    <path d="M50 50V15A35 35 0 0 1 80.31 67.5Z" fill="#82a9bd"/>
+                    <path d="M50 50L80.31 67.5A35 35 0 0 1 19.69 67.5Z" fill="#79a985"/>
+                    <path d="M50 50L19.69 67.5A35 35 0 0 1 50 15Z" fill="#e5b76b"/>
+                  </g>
+                  <circle cx="50" cy="50" r="14" fill="#fff"/>
+                </svg>
+                <time class="waktu-riwayat" datetime="${data.tanggal}T${data.jam.replace('.', ':')}:00+07:00">${data.jam} WIB</time>
+              </div>
+              <p class="makro-riwayat">
+                <span class="grup-nutrisi">
+                  <span aria-label="Protein ${formatKkal(data.protein_kkal)} kkal">P <b>${formatKkal(data.protein_kkal)}</b> kkal</span>
+                  <span aria-label="Serat ${formatKkal(data.serat_kkal)} kkal">S <b>${formatKkal(data.serat_kkal)}</b> kkal</span>
+                  <span aria-label="Karbohidrat ${formatKkal(data.karbohidrat_kkal)} kkal">K <b>${formatKkal(data.karbohidrat_kkal)}</b> kkal</span>
+                </span>
+                <span class="pemisah-rincian" aria-hidden="true">|</span>
+                <span class="grup-nutrisi">
+                  <span aria-label="Protein ${formatKkal(data.protein)} gram">P <b>${formatKkal(data.protein)}</b> g</span>
+                  <span aria-label="Serat ${formatKkal(data.serat)} gram">S <b>${formatKkal(data.serat)}</b> g</span>
+                  <span aria-label="Karbohidrat ${formatKkal(data.karbohidrat)} gram">K <b>${formatKkal(data.karbohidrat)}</b> g</span>
+                </span>
+              </p>
+              <p class="total-riwayat">
+                <strong>${formatKkal(data.kkal)} <small>kkal</small></strong>
+                <span class="pemisah-total" aria-hidden="true">|</span>
+                <span class="gram-riwayat">${formatKkal(data.gram_total)} <small>gram</small></span>
+              </p>
+            </div>
+            <button class="tombol-hapus" data-hapus="${data.id}" aria-label="Hapus analisis ${formatTanggal(data.tanggal)} pukul ${data.jam}" title="Hapus data">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 10v7m4-7v7"/></svg>
+            </button>
+          </li>`;
+      }
+
+      daftarRiwayat.innerHTML = isiDaftar ? `${isiDaftar}</ul>` : '<p class="riwayat-kosong">Belum ada analisis tersimpan.</p>';
+      document.getElementById('jumlah-riwayat').textContent = `${dataRiwayat.length} catatan`;
+    }
+
+    function perbaruiBeranda() {
+      const terbaru = dataRiwayat[0];
+      document.getElementById('kartu-terbaru').hidden = !terbaru;
+      document.getElementById('beranda-kosong').hidden = Boolean(terbaru);
+      document.querySelector('.label-terbaru').textContent = terbaru ? formatTanggal(terbaru.tanggal) : 'Kosong';
+      if (!terbaru) return;
+
+      const waktu = document.getElementById('waktu-terbaru');
+      waktu.textContent = `${formatTanggal(terbaru.tanggal)} · ${terbaru.jam} WIB`;
+      waktu.dateTime = `${terbaru.tanggal}T${terbaru.jam.replace('.', ':')}:00+07:00`;
+      const teksKkal = `${formatKkal(terbaru.kkal)} kkal`;
+      document.getElementById('kkal-terbaru').textContent = teksKkal;
+      document.getElementById('gram-total-terbaru').textContent = `${formatKkal(terbaru.gram_total)} gram`;
+      const deskripsi = ['protein', 'serat', 'karbohidrat'].map((nama) => {
+        document.getElementById(`${nama}-terbaru`).textContent = `${formatKkal(terbaru[nama])} g`;
+        document.getElementById(`${nama}-kkal-terbaru`).textContent = `${formatKkal(terbaru[`${nama}_kkal`])} kkal`;
+        return `${nama} ${formatKkal(terbaru[nama])} gram dan ${formatKkal(terbaru[`${nama}_kkal`])} kkal`;
+      });
+      document.getElementById('judul-piring').textContent = `${teksKkal}; total ${formatKkal(terbaru.gram_total)} gram; ${deskripsi.join('; ')}`;
+      paskanTeksSvg();
+      document.getElementById('pembaruan-terbaru').textContent = 'Pengukuran terakhir tersimpan di Firebase';
+    }
+
+    function ukurTeksSvg(elemen, ukuran) {
+      elemen.setAttribute('font-size', ukuran);
+      const lebar = typeof elemen.getComputedTextLength === 'function' ? elemen.getComputedTextLength() : 0;
+      return lebar > 0 ? lebar : elemen.textContent.length * ukuran * 0.62;
+    }
+
+    function paskanTeksSvg() {
+      const energi = document.getElementById('kkal-terbaru');
+      const gram = document.getElementById('gram-total-terbaru');
+      const skala = Math.min(1, 104 / Math.max(1, ukurTeksSvg(energi, 28)), 104 / Math.max(1, ukurTeksSvg(gram, 14)));
+      energi.setAttribute('font-size', 28 * skala);
+      gram.setAttribute('font-size', 14 * skala);
+      for (const nama of ['protein', 'serat', 'karbohidrat']) {
+        const batas = nama === 'karbohidrat' ? 90 : nama === 'protein' ? 92 : 104;
+        for (const [id, ukuran] of [[`${nama}-kkal-terbaru`, 18], [`${nama}-terbaru`, 16]]) {
+          const elemen = document.getElementById(id);
+          const lebar = ukurTeksSvg(elemen, ukuran);
+          elemen.setAttribute('font-size', ukuran * Math.min(1, batas / Math.max(1, lebar)));
+        }
+      }
+    }
+
+    if (document.fonts?.ready) document.fonts.ready.then(paskanTeksSvg);
+
+    function tampilkanPesan(pesan) {
+      clearTimeout(waktuNotifikasi);
+      notifikasi.textContent = pesan;
+      notifikasi.hidden = false;
+      waktuNotifikasi = setTimeout(() => {
+        notifikasi.hidden = true;
+      }, 3500);
+    }
+
+    setTimeout(() => {
+      splash.classList.add('selesai');
+      splash.setAttribute('aria-hidden', 'true');
+      beranda.inert = false;
+      halamanRiwayat.inert = false;
+      wadahAplikasi.inert = false;
+    }, 1900);
+
+    document.getElementById('konfigurasi').addEventListener('click', () => {
+      document.getElementById('pengaturan').showModal();
+    });
+
+    tombolSemua.addEventListener('click', () => {
+      tampilkanRiwayat();
+      posisiBeranda = wadahAplikasi.scrollTop;
+      halamanAktif = 'riwayat';
+      aturTampilan();
+      wadahAplikasi.scrollTop = 0;
+      daftarRiwayat.scrollTop = 0;
+      window.scrollTo(0, 0);
+      document.getElementById('judul-riwayat').focus({ preventScroll: true });
+    });
+
+    document.getElementById('kembali-beranda').addEventListener('click', () => {
+      halamanAktif = 'beranda';
+      aturTampilan();
+      wadahAplikasi.scrollTop = posisiBeranda;
+      tombolSemua.focus({ preventScroll: true });
+    });
+
+    daftarRiwayat.addEventListener('click', async (kejadian) => {
+      const tombolHapus = kejadian.target.closest('[data-hapus]');
+      if (!tombolHapus) return;
+
+      const indeks = dataRiwayat.findIndex((data) => data.id === tombolHapus.dataset.hapus);
+      if (indeks === -1) return;
+
+      const aktif = sesi;
+      if (!aktif) return;
+      tombolHapus.disabled = true;
+      try {
+        await aksesDatabase(aktif, `riwayat/${tombolHapus.dataset.hapus}`, 'DELETE');
+        if (sesi !== aktif) return;
+        revisiRiwayat++;
+        const posisiGulir = daftarRiwayat.scrollTop;
+        const posisiData = dataRiwayat.findIndex((data) => data.id === tombolHapus.dataset.hapus);
+        if (posisiData >= 0) dataRiwayat.splice(posisiData, 1);
+        tampilkanRiwayat();
+        perbaruiBeranda();
+        daftarRiwayat.scrollTop = posisiGulir;
+        const tombolBerikutnya = daftarRiwayat.querySelectorAll('[data-hapus]');
+        (tombolBerikutnya[Math.min(indeks, tombolBerikutnya.length - 1)] || daftarRiwayat).focus({ preventScroll: true });
+        tampilkanPesan('Data dihapus dari Firebase.');
+      } catch (galat) {
+        tampilkanPesan(`Gagal menghapus: ${galat.message}`);
+      } finally {
+        tombolHapus.disabled = false;
+      }
+    });
+
+    async function kirimHttp(alamat, pilihan = {}) {
+      const jawaban = await fetch(alamat, { cache: 'no-store', signal: AbortSignal.timeout(4000), ...pilihan });
+      const isi = await jawaban.json();
+      if (!jawaban.ok) throw new Error(isi?.error?.message || isi?.error || 'Permintaan Firebase gagal');
+      return isi;
+    }
+
+    async function aksesDatabase(aktif, jalur, metode = 'GET') {
+      if (Date.now() >= aktif.kedaluwarsa - 60000) {
+        if (!aktif.pembaruan) {
+          aktif.pembaruan = kirimHttp(`https://securetoken.googleapis.com/v1/token?key=${encodeURIComponent(aktif.kunci)}`, {
+            method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: new URLSearchParams({ grant_type: 'refresh_token', refresh_token: aktif.refreshToken })
+          }).then((hasil) => {
+            aktif.idToken = hasil.id_token;
+            aktif.refreshToken = hasil.refresh_token;
+            aktif.kedaluwarsa = Date.now() + Number(hasil.expires_in) * 1000;
+            simpanSesiBrowser(aktif);
+          }).finally(() => { aktif.pembaruan = null; });
+        }
+        await aktif.pembaruan;
+      }
+      return kirimHttp(`${aktif.alamat}/perangkat/${encodeURIComponent(aktif.uid)}/${jalur}.json?auth=${encodeURIComponent(aktif.idToken)}`, { method: metode });
+    }
+
+    function perbaruiStatus() {
+      const umur = sesi?.heartbeat ? Date.now() - sesi.heartbeat : Infinity;
+      const online = umur >= -1000 && umur <= BATAS_HEARTBEAT;
+      const indikator = document.querySelector('.status-online');
+      indikator.textContent = online ? 'Online' : 'Offline';
+      indikator.classList.toggle('offline', !online);
+      document.querySelector('.status-perangkat').textContent = online
+        ? `Heartbeat ${Math.max(0, Math.floor(umur / 1000))} detik lalu`
+        : sesi ? 'Heartbeat belum ada atau lebih dari 5 detik' : 'Belum terhubung ke Firebase';
+    }
+
+    async function bacaHeartbeat(aktif) {
+      try {
+        const status = await aksesDatabase(aktif, 'status');
+        if (sesi !== aktif) return;
+        aktif.heartbeat = Number.isFinite(status?.heartbeat) ? status.heartbeat : null;
+      } catch {
+        // Waktu heartbeat tetap berjalan meski permintaan gagal.
+      }
+      if (sesi === aktif) {
+        perbaruiStatus();
+        setTimeout(() => bacaHeartbeat(aktif), 1000);
+      }
+    }
+
+    function formatKkal(nilai) {
+      return Number.isFinite(nilai) && nilai >= 0 && nilai <= 10000
+        ? nilai.toLocaleString('id-ID', { maximumFractionDigits: 1 }) : '—';
+    }
+
+    function ubahData(id, data) {
+      if (!/^[a-zA-Z0-9_-]+$/.test(id) || !data ||
+          !['protein', 'serat', 'karbohidrat', 'waktu'].every((nama) => Number.isFinite(data[nama]) && data[nama] >= 0)) return null;
+      const waktu = new Date(data.waktu);
+      if (!Number.isFinite(waktu.getTime())) return null;
+      const bagian = Object.fromEntries(new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'Asia/Jakarta', year: 'numeric', month: '2-digit', day: '2-digit'
+      }).formatToParts(waktu).map((bagian) => [bagian.type, bagian.value]));
+      const tambahan = Object.fromEntries(['kkal', 'gram_total', 'protein_kkal', 'serat_kkal', 'karbohidrat_kkal']
+        .map((nama) => [nama, Number.isFinite(data[nama]) && data[nama] >= 0 && data[nama] <= 10000 ? data[nama] : null]));
+      return { ...data, ...tambahan, id, tanggal: `${bagian.year}-${bagian.month}-${bagian.day}`,
+        jam: waktu.toLocaleTimeString('id-ID', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }) };
+    }
+
+    async function bacaRiwayat(aktif) {
+      const revisi = revisiRiwayat;
+      try {
+        const hasil = await aksesDatabase(aktif, 'riwayat');
+        if (sesi !== aktif || revisi !== revisiRiwayat) return;
+        const terbaru = Object.entries(hasil || {}).map(([id, data]) => ubahData(id, data)).filter(Boolean)
+          .sort((a, b) => b.waktu - a.waktu || b.id.localeCompare(a.id));
+        if (JSON.stringify(terbaru) !== JSON.stringify(dataRiwayat)) {
+          dataRiwayat.splice(0, dataRiwayat.length, ...terbaru);
+          const posisi = daftarRiwayat.scrollTop;
+          tampilkanRiwayat();
+          daftarRiwayat.scrollTop = posisi;
+          perbaruiBeranda();
+        }
+        document.querySelector('.catatan').textContent = 'Data Firebase · Pembagian warna piring bersifat simbolis.';
+      } catch (galat) {
+        if (sesi === aktif) document.querySelector('.catatan').textContent = `Sinkronisasi gagal: ${galat.message}`;
+      } finally {
+        if (sesi === aktif) setTimeout(() => bacaRiwayat(aktif), 3000);
+      }
+    }
+
+    function simpanPengaturanBrowser() {
+      try {
+        localStorage.setItem(KUNCI_PENGATURAN, JSON.stringify({
+          alamat: document.getElementById('url-database').value.trim(),
+          kunci: document.getElementById('kunci-api').value.trim(),
+          email: document.getElementById('email-perangkat').value.trim(),
+          ingatSesi: document.getElementById('ingat-sesi').checked
+        }));
+        document.getElementById('status-penyimpanan').textContent = 'Pengaturan tersimpan di browser. Password tidak disimpan.';
+      } catch {
+        document.getElementById('status-penyimpanan').textContent = 'Browser menolak penyimpanan. Pengaturan hanya berlaku selama halaman terbuka.';
+      }
+    }
+
+    function hapusSesiBrowser() {
+      try { localStorage.removeItem(KUNCI_SESI); } catch {}
+    }
+
+    function simpanSesiBrowser(aktif) {
+      if (sesi !== aktif || !aktif.ingat || !document.getElementById('ingat-sesi').checked) return;
+      try {
+        localStorage.setItem(KUNCI_SESI, JSON.stringify({
+          alamat: aktif.alamat, kunci: aktif.kunci, email: aktif.email, refreshToken: aktif.refreshToken
+        }));
+        document.getElementById('status-penyimpanan').textContent = 'Pengaturan dan sesi masuk tersimpan di browser ini. Password tidak disimpan.';
+      } catch {
+        document.getElementById('status-penyimpanan').textContent = 'Sesi tidak dapat disimpan. Hubungkan kembali saat membuka halaman.';
+      }
+    }
+
+    function aktifkanSesi(hasil) {
+      sesi = { alamat: hasil.alamat, kunci: hasil.kunci, uid: hasil.uid,
+        idToken: hasil.idToken, refreshToken: hasil.refreshToken,
+        email: hasil.email, ingat: document.getElementById('ingat-sesi').checked,
+        kedaluwarsa: Date.now() + Number(hasil.expiresIn) * 1000, heartbeat: null };
+      dataRiwayat.length = 0;
+      revisiRiwayat++;
+      tampilkanRiwayat();
+      perbaruiBeranda();
+      perbaruiStatus();
+      document.getElementById('url-database').value = hasil.alamat;
+      document.getElementById('kunci-api').value = hasil.kunci;
+      document.getElementById('email-perangkat').value = hasil.email;
+      document.getElementById('sandi-perangkat').value = '';
+      simpanPengaturanBrowser();
+      if (!sesi.ingat) hapusSesiBrowser();
+      simpanSesiBrowser(sesi);
+      bacaHeartbeat(sesi);
+      bacaRiwayat(sesi);
+    }
+
+    async function pulihkanSesiBrowser() {
+      let tersimpan;
+      try { tersimpan = JSON.parse(localStorage.getItem(KUNCI_SESI) || 'null'); } catch { return false; }
+      if (!tersimpan || !document.getElementById('ingat-sesi').checked) return false;
+      const revisi = revisiKoneksi;
+      try {
+        const url = new URL(tersimpan.alamat);
+        if (url.protocol !== 'https:' || !/\.(firebasedatabase\.app|firebaseio\.com)$/.test(url.hostname) ||
+            typeof tersimpan.kunci !== 'string' || typeof tersimpan.refreshToken !== 'string' || !tersimpan.refreshToken) {
+          hapusSesiBrowser();
+          return false;
+        }
+        const hasil = await kirimHttp(`https://securetoken.googleapis.com/v1/token?key=${encodeURIComponent(tersimpan.kunci)}`, {
+          method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: new URLSearchParams({ grant_type: 'refresh_token', refresh_token: tersimpan.refreshToken })
+        });
+        if (revisi !== revisiKoneksi || sesi) return true;
+        aktifkanSesi({ alamat: url.origin, kunci: tersimpan.kunci, email: tersimpan.email || '',
+          uid: hasil.user_id, idToken: hasil.id_token, refreshToken: hasil.refresh_token, expiresIn: hasil.expires_in });
+      } catch (galat) {
+        if (revisi !== revisiKoneksi || sesi) return true;
+        if (/INVALID_REFRESH_TOKEN|TOKEN_EXPIRED|USER_DISABLED|USER_NOT_FOUND|INVALID_GRANT/.test(galat.message)) hapusSesiBrowser();
+        document.getElementById('pesan-koneksi').textContent = `Tidak dapat memulihkan sesi: ${galat.message}`;
+        document.querySelector('.catatan').textContent = 'Koneksi tersimpan belum dapat dipulihkan. Periksa internet atau hubungkan lewat gear.';
+      }
+      return true;
+    }
+
+    async function hubungkanOtomatis() {
+      const revisi = revisiKoneksi;
+      try {
+        const hasil = await kirimHttp('/api/sesi', {
+          method: 'POST', headers: { 'X-Plate-Client': '1' }, signal: AbortSignal.timeout(10000)
+        });
+        if (revisi !== revisiKoneksi || sesi) return;
+        aktifkanSesi(hasil);
+      } catch (galat) {
+        if (revisi !== revisiKoneksi || sesi) return;
+        document.getElementById('pesan-koneksi').textContent = galat.message;
+        document.querySelector('.catatan').textContent = `Koneksi otomatis gagal: ${galat.message}`;
+      }
+    }
+
+    document.getElementById('form-koneksi').addEventListener('submit', async (kejadian) => {
+      kejadian.preventDefault();
+      const revisi = ++revisiKoneksi;
+      const tombol = document.getElementById('hubungkan');
+      const pesan = document.getElementById('pesan-koneksi');
+      tombol.disabled = true;
+      pesan.textContent = 'Menghubungkan…';
+      try {
+        const url = new URL(document.getElementById('url-database').value);
+        if (url.protocol !== 'https:' || !/\.(firebasedatabase\.app|firebaseio\.com)$/.test(url.hostname)) throw new Error('URL database Firebase tidak valid');
+        const kunci = document.getElementById('kunci-api').value.trim();
+        const email = document.getElementById('email-perangkat').value.trim();
+        const hasil = await kirimHttp(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${encodeURIComponent(kunci)}`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password: document.getElementById('sandi-perangkat').value, returnSecureToken: true })
+        });
+        if (revisi !== revisiKoneksi) return;
+        aktifkanSesi({ ...hasil, uid: hasil.localId, alamat: url.origin, kunci, email });
+        document.getElementById('pengaturan').close();
+        pesan.textContent = '';
+      } catch (galat) {
+        pesan.textContent = galat.message;
+      } finally {
+        tombol.disabled = false;
+      }
+    });
+
+    document.getElementById('tutup-pengaturan').addEventListener('click', () => document.getElementById('pengaturan').close());
+    document.getElementById('putus-koneksi').addEventListener('click', () => {
+      revisiKoneksi++;
+      hapusSesiBrowser();
+      sesi = null;
+      dataRiwayat.length = 0;
+      revisiRiwayat++;
+      tampilkanRiwayat();
+      perbaruiBeranda();
+      perbaruiStatus();
+      document.getElementById('pengaturan').close();
+      tampilkanPesan('Koneksi client diputus.');
+    });
+    for (const id of ['url-database', 'kunci-api', 'email-perangkat']) {
+      document.getElementById(id).addEventListener('input', () => {
+        if (sesi) sesi.ingat = false;
+        hapusSesiBrowser();
+        simpanPengaturanBrowser();
+      });
+    }
+    document.getElementById('ingat-sesi').addEventListener('change', () => {
+      simpanPengaturanBrowser();
+      const sesuai = sesi && sesi.alamat === document.getElementById('url-database').value.trim() &&
+        sesi.kunci === document.getElementById('kunci-api').value.trim() && sesi.email === document.getElementById('email-perangkat').value.trim();
+      if (sesi) sesi.ingat = Boolean(sesuai && document.getElementById('ingat-sesi').checked);
+      if (sesi?.ingat) simpanSesiBrowser(sesi);
+      else hapusSesiBrowser();
+    });
+    document.getElementById('hapus-pengaturan').addEventListener('click', () => {
+      document.getElementById('putus-koneksi').click();
+      try { localStorage.removeItem(KUNCI_PENGATURAN); } catch {}
+      document.getElementById('url-database').value = ALAMAT_DEFAULT;
+      for (const id of ['kunci-api', 'email-perangkat', 'sandi-perangkat']) document.getElementById(id).value = '';
+      document.getElementById('ingat-sesi').checked = false;
+      document.getElementById('pesan-koneksi').textContent = '';
+      document.getElementById('status-penyimpanan').textContent = 'Pengaturan browser sudah dihapus.';
+      tampilkanPesan('Pengaturan dan sesi browser dihapus. Data Firebase tetap tersimpan.');
+    });
+    try {
+      const konfigurasi = JSON.parse(localStorage.getItem(KUNCI_PENGATURAN) || 'null');
+      if (konfigurasi) {
+        document.getElementById('url-database').value = typeof konfigurasi.alamat === 'string' ? konfigurasi.alamat : ALAMAT_DEFAULT;
+        document.getElementById('kunci-api').value = typeof konfigurasi.kunci === 'string' ? konfigurasi.kunci : '';
+        document.getElementById('email-perangkat').value = typeof konfigurasi.email === 'string' ? konfigurasi.email : '';
+        document.getElementById('ingat-sesi').checked = konfigurasi.ingatSesi === true;
+      }
+    } catch {}
+    document.querySelector('.catatan').textContent = 'Buka pengaturan untuk menghubungkan Firebase.';
+    tampilkanRiwayat();
+    perbaruiBeranda();
+    perbaruiStatus();
+    setInterval(perbaruiStatus, 250);
+    pulihkanSesiBrowser().then((ditemukan) => {
+      if (!ditemukan && !sesi && revisiKoneksi === 0 && location.protocol === 'http:' && location.hostname === '127.0.0.1') hubungkanOtomatis();
+    });
+  </script>
+</body>
+</html>

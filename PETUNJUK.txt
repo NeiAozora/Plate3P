@@ -1,0 +1,101 @@
+PLATE 3P — IOT SIMULATOR DAN CLIENT FIREBASE
+
+Persiapan satu kali
+1. Python 3.10 atau lebih baru, dengan Tkinter (tersedia pada installer Python Windows standar).
+2. Firebase Authentication: Email/Password aktif dan akun perangkat sudah dibuat.
+3. Firebase Console > Project settings > General: salin Web API Key.
+   Jika belum ada konfigurasi aplikasi web, tambahkan aplikasi Web pada proyek.
+4. Realtime Database > Rules: salin isi firebase-rules.json lalu klik Publish.
+   Tinjau dahulu jika proyek sudah mempunyai rules/data lain. File ini menyediakan
+   akses untuk akun login ke /perangkat/UID_AKUN sendiri; jalur lain ditolak.
+
+Menjalankan
+1. Simpan seluruh file paket dalam satu folder.
+   Buka .env dengan editor teks, lalu isi FIREBASE_API_KEY, FIREBASE_EMAIL,
+   dan FIREBASE_PASSWORD sekali saja. URL database sudah terisi.
+   Password yang mengandung # atau = bisa ditulis di dalam tanda kutip.
+   File .env dibaca berdasarkan folder program, bukan folder terminal saat ini.
+2. Jalankan: python iot_simulator.py
+3. Kolom konfigurasi simulator terisi otomatis dari .env.
+4. Klik Mulai heartbeat. Simulator mengirim segera, lalu menargetkan interval 2 detik.
+5. Jalankan: python buka_client.py
+6. Browser login otomatis dari .env. Tidak perlu mengisi gear setiap membuka client.
+   Jika login otomatis gagal, penyebabnya muncul di halaman; gear tetap bisa dipakai.
+   Setelah mengubah .env, muat ulang halaman client dan buka ulang simulator.
+7. Pada simulator, isi gram dan kkal masing-masing Protein, Serat, Karbohidrat.
+   Isi juga Total energi (kkal) dan Berat total (gram) secara terpisah.
+   Klik Kirim satu hasil pengukuran. Setiap klik sukses menambah satu catatan Firebase.
+8. Beranda dan riwayat client berubah otomatis. Tombol hapus menghapus data Firebase.
+
+Tampilan layar
+- Lebar mulai 768 px: hasil terbaru di kiri dan riwayat di kanan, masing-masing 50%.
+- Header perangkat dan gear dipakai bersama; riwayat memiliki area gulir sendiri.
+- Di bawah 768 px: tampilan mobile, riwayat dibuka lewat Tampilkan semuanya.
+- Mengubah ukuran jendela tidak membuat koneksi Firebase atau salinan data baru.
+- Untuk pembaruan tampilan saja, cukup ganti plate-3p.html; pertahankan .env yang sudah diisi.
+
+Heartbeat
+- Heartbeat memakai timestamp server Firebase, bukan jam Python.
+- Client memeriksa status Firebase setiap sekitar 1 detik setelah permintaan selesai.
+- Client mengevaluasi umur heartbeat setiap 250 milidetik.
+- Umur heartbeat <=5.000 ms: Online. Lebih dari 5.000 ms: Offline.
+- Klik Hentikan heartbeat untuk menguji offline; tidak ada tulisan offline paksa
+  dari simulator. Client menentukannya dari usia heartbeat terakhir.
+- Jaringan lambat/gagal dapat menyebabkan heartbeat terlambat dan status offline.
+- Pastikan jam komputer browser tersinkron otomatis, karena umur timestamp
+  dibandingkan dengan waktu komputer browser. Timer browser dapat ditunda
+  ketika tab berada di latar belakang atau komputer tidur.
+- Heartbeat dan kirim nutrisi memakai pekerja terpisah agar kirim data tidak
+  memblokir jadwal heartbeat.
+
+Struktur database
+/perangkat/UID_AKUN/status/heartbeat
+/perangkat/UID_AKUN/riwayat/ID_UNIK/
+  protein, serat, karbohidrat: jumlah masing-masing dalam gram
+  protein_kkal, serat_kkal, karbohidrat_kkal: energi masing-masing dalam kkal
+  kkal: total energi
+  gram_total: total berat makanan
+  waktu: timestamp server
+
+Pembaruan kkal
+- Publikasikan ulang firebase-rules.json agar semua field baru dapat disimpan.
+- Semua nilai gram, kkal nutrisi, total energi, dan berat total diisi terpisah.
+  Tidak ada perhitungan otomatis atau penjumlahan gram nutrisi menjadi berat total.
+- Data lama tetap terbaca. Field tambahan yang belum ada ditampilkan sebagai —.
+- Tiga kotak nutrisi di bawah piring dihapus. Gram dan kkal berada pada label irisan.
+- Tengah piring menampilkan total kkal dan berat total dengan ukuran teks 50%.
+- Riwayat menampilkan rincian gram | rincian kkal, kemudian total kkal | gram total.
+
+Catatan penggunaan
+- Satu akun mewakili satu perangkat simulator. Akun sama pada simulator dan client.
+- Password disimpan di .env lokal yang kamu isi. Jangan bagikan file .env berisi akun.
+- Server lokal hanya menyajikan HTML dan sesi login; .env tidak disajikan ke browser.
+  Password dari .env dipakai Python untuk login, bukan dikirim sebagai konfigurasi browser.
+  Browser menerima token sesi di memori, bukan password .env.
+- File .gitignore sudah mengecualikan .env dari Git.
+- Client menyimpan URL, Web API Key, dan email saja agar mudah diisi kembali.
+  Saat dibuka melalui buka_client.py, client login ulang otomatis saat reload.
+  Bila HTML dibuka langsung atau dihosting tanpa server Python ini, gunakan login manual.
+- Riwayat disimpan di Firebase dan tetap ada setelah simulator/client ditutup.
+- Client membaca seluruh riwayat tiap 3 detik setelah permintaan selesai;
+  sesuai untuk percobaan kecil. Koleksi besar perlu paginasi/streaming lanjutan.
+- Nilai nutrisi merupakan input simulasi, bukan hasil sensor sesungguhnya.
+- File HTML tidak menggunakan library/CDN eksternal, tetapi mode Firebase
+  membutuhkan internet. Jangan membuka rules publik hanya untuk melewati error.
+
+Troubleshooting
+PERMISSION_DENIED: pastikan Rules dipublikasikan di database yang sama.
+INVALID_LOGIN_CREDENTIALS: periksa akun Authentication dan password.
+API_KEY_INVALID: periksa Web API Key milik proyek Plate 3P.
+Offline terus: mulai heartbeat, gunakan akun sama, periksa koneksi dan jam browser.
+Jika App Check diaktifkan dengan enforcement, setup ini belum menyediakan
+token App Check; butuh integrasi App Check tersendiri sebelum dapat mengakses.
+
+Validasi dalam pengembangan
+Autentikasi, heartbeat, refresh token, dan operasi riwayat diuji dengan mock.
+Koneksi akun Firebase asli belum diuji karena Web API Key belum tersedia.
+
+Referensi protokol
+https://firebase.google.com/docs/reference/rest/auth
+https://firebase.google.com/docs/database/rest/save-data
+https://firebase.google.com/docs/database/rest/auth
